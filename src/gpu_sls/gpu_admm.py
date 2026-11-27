@@ -416,7 +416,7 @@ def get_K(tilde_R, tilde_M, A, B, P):
         return scipy.linalg.solve(G, -H)
     return vmap(one)(jnp.arange(T))
 
-def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rho):
+def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rho, *, diagnostic_hook=None):
     rho_max = cfg.rho_max
     def one_iter(carry):
         (it, tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M, 
@@ -541,5 +541,8 @@ def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rh
         "ADMM done: Total Iterations={} converged={} rho={:.3e} rp={:.3e} (<= {:.3e}) rd={:.3e} (<= {:.3e}) Rho0 {:.3e}",
         it - 1, converged, rho_final, rp_norm, eps_pri, rd_norm, eps_dual, rho0
     )
+    if diagnostic_hook is not None:
+        jax.debug.callback(partial(diagnostic_hook, "admm"), it - 1, rp_norm, rd_norm,
+                           eps_pri, eps_dual, converged, ordered=True)
     mu = rho_final * y_bar
     return x_bar, u_bar[:-1], v, w_bar, y_bar, rho_final, mu, converged

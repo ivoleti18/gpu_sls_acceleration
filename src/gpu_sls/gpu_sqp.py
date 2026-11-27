@@ -164,7 +164,8 @@ def compute_search_direction(
 
     def run_nominal(_):
         dX, dU, dV, w1, y1, rho1, _, converged_admm = constrained_solve(
-            admm_config, Q, q, R, r, M, A, B, c, C_all, D_all, f_all, w, y, rho
+            admm_config, Q, q, R, r, M, A, B, c, C_all, D_all, f_all, w, y, rho,
+            diagnostic_hook=sls_config.diagnostic_hook,
         )
         backoffs = jnp.zeros((T + 1, nc - n_obs))
         Phi_x   = jnp.zeros((T + 1, T + 1, nx, nx))
@@ -186,6 +187,9 @@ def compute_search_direction(
         jnp.logical_not(sls_config.enable_fastsls),
         jnp.logical_and(sls_config.enable_fastsls, sqp_iteration < sls_config.max_initial_sqp_iterations)
     )
+    if sls_config.diagnostic_hook is not None:
+        jax.debug.callback(partial(sls_config.diagnostic_hook, "sqp"),
+                           sqp_iteration, use_nominal, ordered=True)
     dX, dU, dV, w1, y1, rho1, backoffs, Phi_x, Phi_u, betaN, muN = lax.cond(
         use_nominal, run_nominal, run_sls, operand=None
     )

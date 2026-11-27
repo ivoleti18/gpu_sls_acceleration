@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import partial
+from typing import Callable
 
 import jax
 import jax.numpy as jnp
@@ -20,6 +21,8 @@ class SLSConfig:
     rti: bool = False
     initialize_nominal: bool = True
     max_initial_sqp_iterations: int = 0
+    # Optional host observer for untimed benchmark replay (static under jit).
+    diagnostic_hook: Callable | None = None
 
 
 @jax.jit
@@ -355,7 +358,8 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         y   = lax.select(warm_flag, y, jnp.zeros_like(y))
         rho = lax.select(warm_flag, rho, jnp.array(cfg.initial_rho, dtype=rho.dtype))
         x_curr, u_curr, v_curr, w, y, rho, mu, converged_admm = constrained_solve(
-            cfg, Q, q, R, r, M, A, B, c, C, D, tightened_constraints_all, w, y, rho
+            cfg, Q, q, R, r, M, A, B, c, C, D, tightened_constraints_all, w, y, rho,
+            diagnostic_hook=sls_config.diagnostic_hook,
         )
         prev_rho = rho
 
@@ -372,6 +376,9 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         w   = jnp.asarray(w,   dtype=w.dtype)
         y   = jnp.asarray(y,   dtype=y.dtype)
         converged_now = metric <= tol
+        if sls_config.diagnostic_hook is not None:
+            jax.debug.callback(partial(sls_config.diagnostic_hook, "sls"),
+                               i + 1, metric, converged_now, ordered=True)
         converged = jnp.logical_or(converged, converged_now)
 
         return (i + jnp.array(1, dtype=jnp.int32),
