@@ -23,6 +23,7 @@ class SLSConfig:
     max_initial_sqp_iterations: int = 0
     # Optional host observer for untimed benchmark replay (static under jit).
     diagnostic_hook: Callable | None = None
+    admm_debug_print: bool = True
 
 
 @jax.jit
@@ -360,6 +361,7 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         x_curr, u_curr, v_curr, w, y, rho, mu, converged_admm = constrained_solve(
             cfg, Q, q, R, r, M, A, B, c, C, D, tightened_constraints_all, w, y, rho,
             diagnostic_hook=sls_config.diagnostic_hook,
+            debug_print=sls_config.admm_debug_print,
         )
         prev_rho = rho
 

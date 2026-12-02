@@ -1,4 +1,6 @@
 import importlib
+from contextlib import nullcontext
+import logging
 from pathlib import Path
 import sys
 import tempfile
@@ -9,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rti_benchmark as bench
 import source_isolation
+from rti_timing import measure_core, observe_compiles, solve_signature
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -46,6 +49,73 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(order[1:4], ["barrier", "clock", "run"])
         self.assertEqual(order[4][1]["beta_ws"], 17)
         self.assertEqual(order[-2:], ["barrier", "clock"])
+
+    def test_core_only_times_warmed_executable_and_tracks_signature_changes(self):
+        calls = []
+        arg = SimpleNamespace(shape=(), dtype="float32", weak_type=True, committed=True,
+                              sharding="GPU", format=SimpleNamespace(layout="scalar"))
+        args = (arg,) * 16
+        first = solve_signature(args)
+        arg.weak_type = False
+        second = solve_signature(args)
+        self.assertNotEqual(first, second)
+
+        def executable(*received):
+            self.assertEqual(received, args)
+            calls.append("execute")
+            return ("all", "outputs")
+
+        def lower(*received):
+            self.assertEqual(received, args)
+            calls.append("lower")
+            return SimpleNamespace(compile=lambda: calls.append("compile") or executable)
+
+        def clock():
+            calls.append("clock")
+            return len(calls) * 1_000_000
+
+        jax = SimpleNamespace(block_until_ready=lambda tree: calls.append(tree),
+                              effects_barrier=lambda: calls.append("barrier"))
+        solver = SimpleNamespace(lower=lower)
+        cache = {}
+        with patch("rti_timing.time.perf_counter_ns", clock):
+            result = measure_core(solver, args, second, cache, jax)
+            self.assertEqual(result[2], 3)
+            self.assertEqual(calls, [args, "barrier", "clock", "lower", "compile", "clock",
+                                     "execute", result[0], "barrier", "clock",
+                                     "execute", result[0], "barrier", "clock"])
+            calls.clear()
+            self.assertIsNone(measure_core(solver, args, second, cache, jax)[2])
+            self.assertNotIn("compile", calls)
+
+    def test_compile_events_distinguish_solver_and_wrapper(self):
+        jax = SimpleNamespace(log_compiles=lambda _: nullcontext())
+        controller = SimpleNamespace(inside_solve=True)
+        logger = logging.getLogger("jax._src.dispatch")
+        with observe_compiles(jax, controller) as events:
+            logger.warning("Finished XLA compilation of jit(sqp) in 1.2 sec")
+            controller.inside_solve = False
+            logger.warning("Finished XLA compilation of jit(cond) in 0.02 sec")
+        self.assertEqual(events, [
+            dict(scope="solve", function="jit(sqp)", backend_ms=1200),
+            dict(scope="wrapper", function="jit(cond)", backend_ms=20),
+        ])
+
+    def test_print_free_agreement_does_not_verify_counts_directly(self):
+        events = [("sqp", (0, False)), ("admm", (2, .01, .01, .1, .1, True)),
+                  ("sls", (1, .001, True))]
+        log = "ADMM done: Total Iterations=2 converged=True"
+        diagnostics = bench.diagnostic_record(events, log, True)
+        outputs = (1.,) * len(bench.RAW)
+        silent = bench.core_record(outputs, 1., None, "", outputs, diagnostics, print_enabled=False)
+        self.assertIsNone(silent["admm_counts_match"])
+        self.assertEqual(silent["iteration_evidence"], "inferred_from_ordinary_agreement")
+        self.assertTrue(silent["inner_convergence_attributed"])
+        printed = bench.core_record(outputs, 1., None, "", outputs, diagnostics, print_enabled=True)
+        self.assertFalse(printed["inner_convergence_attributed"])
+        mismatch = bench.core_record(outputs, 1., None, "", (0.,) * len(outputs),
+                                     diagnostics, print_enabled=False)
+        self.assertFalse(mismatch["inner_convergence_attributed"])
 
     def test_pinned_namespace_wins_over_foreign_regular_package(self):
         # Load just the namespace and dependency-free source files on this laptop.

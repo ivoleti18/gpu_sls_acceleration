@@ -17,6 +17,7 @@ import sys
 import time
 
 from source_isolation import select_source, verify_origins
+from rti_timing import measure_core, observe_compiles, solve_signature
 
 ROOT = Path(__file__).resolve().parents[1]
 WARM = ("X0", "U0", "V0", "w", "y", "rho", "h_ct_ws", "beta_ws", "mu_ws",
@@ -27,6 +28,11 @@ RTOL, ATOL = 1e-5, 1e-6
 
 def warm_state(controller):
     return {name: getattr(controller, name) for name in WARM}
+
+
+def admm_log_signature(log):
+    return [(int(i), ok == "True") for i, ok in re.findall(
+        r"ADMM done: Total Iterations=(\d+) converged=(True|False)", log)]
 
 
 def diagnostic_record(events, ordinary_log, agreement):
@@ -42,9 +48,8 @@ def diagnostic_record(events, ordinary_log, agreement):
             i, rp, rd, ep, ed, ok = values
             admm.append(dict(iterations=i, primal=rp, dual=rd, primal_threshold=ep,
                              dual_threshold=ed, converged=ok))
-    signature = [(int(i), ok == "True") for i, ok in re.findall(
-        r"ADMM done: Total Iterations=(\d+) converged=(True|False)", ordinary_log)]
-    same_work = signature == [(a["iterations"], a["converged"]) for a in admm]
+    signature = admm_log_signature(ordinary_log)
+    same_work = bool(signature) and signature == [(a["iterations"], a["converged"]) for a in admm]
     all_admm = bool(admm) and all(a["converged"] for a in admm)
     sls_ok = bool(sls) and sls[-1]["converged"]
     accepted = (agreement and same_work and len(outer) == 1 and outer[0]["branch"] == "robust"
@@ -70,20 +75,38 @@ def measured_update(controller, inputs, jax):
 
 
 def capture_solve(controller):
-    # Save references only. This includes unshifted duals that run() doesn't return.
+    # Save the exact input and output objects, including unshifted duals.
     solve = controller._solve
+    controller.inside_solve = False
+
     def observed(*args):
-        controller.raw = solve(*args)
+        controller.solve_args = args
+        controller.inside_solve = True
+        try:
+            controller.raw = solve(*args)
+        finally:
+            controller.inside_solve = False
         return controller.raw
+
     controller._solve = observed
+    return solve
 
 
 def compare(ordinary, replay, outputs, replay_outputs):
-    import numpy as np
     # Include the public return and every value used by the following update.
-    pairs = [(f"solve.{k}", a, b) for k, a, b in zip(RAW, ordinary.raw, replay.raw, strict=True)]
+    pairs = list(raw_pairs(ordinary.raw, replay.raw))
     pairs += [(k, getattr(ordinary, k), getattr(replay, k)) for k in WARM]
     pairs += [(f"run.{i}", a, b) for i, (a, b) in enumerate(zip(outputs, replay_outputs, strict=True))]
+    return disagreements(pairs)
+
+
+def raw_pairs(expected, actual):
+    return ((f"solve.{k}", a, b) for k, a, b in zip(RAW, expected, actual, strict=True))
+
+
+def disagreements(pairs):
+    import numpy as np
+
     failed = []
     for name, a, b in pairs:
         a, b = np.asarray(a), np.asarray(b)
@@ -91,6 +114,26 @@ def compare(ordinary, replay, outputs, replay_outputs):
                 or not np.isfinite(b).all() or not np.allclose(a, b, rtol=RTOL, atol=ATOL)):
             failed.append(name)
     return failed
+
+
+def core_record(outputs, ms, compile_ms, log, ordinary_outputs, diagnostics, *, print_enabled):
+    failures = disagreements(raw_pairs(ordinary_outputs, outputs))
+    signature = admm_log_signature(log) if print_enabled else None
+    ordinary_counts = diagnostics["ordinary_admm_signature"]
+    counts_match = (bool(signature) and signature == ordinary_counts) if print_enabled else None
+    if print_enabled:
+        evidence = "direct_admm_log" if counts_match else "admm_log_missing_or_mismatched"
+    else:
+        evidence = ("inferred_from_ordinary_agreement"
+                    if not failures and diagnostics["numerical_agreement"]
+                    and diagnostics["ordinary_work_matches"] else "unavailable")
+    return dict(latency_ms=ms, lower_and_compile_ms=compile_ms,
+                numerical_agreement=not failures, agreement_failed_leaves=failures,
+                admm_signature=signature, admm_counts_match=counts_match,
+                iteration_evidence=evidence,
+                inner_convergence_attributed=(
+                    diagnostics["inner_convergence_verified"] and not failures
+                    and evidence in ("direct_admm_log", "inferred_from_ordinary_agreement")))
 
 
 def json_value(value):
@@ -122,10 +165,17 @@ def rollout(args, device, provenance, gpu_info):
 
     replay = copy.copy(controller)
     replay.sls_config = replace(controller.sls_config, diagnostic_hook=record)
-    replay._solve = jax.jit(partial(sqp, replay.sls_config, controller.sqp_config,
-                                    controller.admm_config, model.cost, model.dynamics,
-                                    None, controller.constraints, controller.disturbance))
-    capture_solve(controller)
+
+    def solver(sls_config):
+        return jax.jit(partial(sqp, sls_config, controller.sqp_config, controller.admm_config,
+                               model.cost, model.dynamics, None, controller.constraints,
+                               controller.disturbance))
+
+    replay._solve = solver(replay.sls_config)
+    core_solvers = {"with_print": capture_solve(controller)}
+    if args.print_free_core:
+        core_solvers["print_free"] = solver(replace(controller.sls_config, admm_debug_print=False))
+    executables = {variant: {} for variant in core_solvers}
     capture_solve(replay)
     dt = jax.device_put(controller.config.dt, device)
     plant = jax.jit(model.rigid_body_3d_step)
@@ -141,9 +191,12 @@ def rollout(args, device, provenance, gpu_info):
         sls=asdict(controller.sls_config), sqp=asdict(controller.sqp_config),
         admm=asdict(controller.admm_config), comparison=dict(rtol=RTOL, atol=ATOL),
         reference_horizon=110, plant_disturbance="zero", initialization="hover at initial state",
+        core_timing_variants=list(core_solvers),
+        persistent_jax_compilation_cache_enabled=jax.config.jax_enable_compilation_cache,
         environment={k:os.getenv(k) for k in ("CUDA_VISIBLE_DEVICES","JAX_PLATFORMS","XLA_FLAGS",
                                               "XLA_PYTHON_CLIENT_PREALLOCATE","JAX_ENABLE_COMPILATION_CACHE")}))
     rows = []
+    signatures = []
     for step in range(args.updates):
         inputs = (x, reference_window(reference, goal, step, args.horizon), dt)
         # All JAX arrays are immutable. Keep the exact pre-update leaves for replay.
@@ -151,17 +204,27 @@ def rollout(args, device, provenance, gpu_info):
             setattr(replay, name, value)
         if not all(v.devices() == {device} for v in (*inputs, *warm_state(controller).values())):
             raise RuntimeError("MPC inputs must reside on the selected GPU")
-        output, ms, ordinary_log = measured_update(controller, inputs, jax)
+        with observe_compiles(jax, controller) as ordinary_compiles:
+            output, ms, ordinary_log = measured_update(controller, inputs, jax)
+        signature = solve_signature(controller.solve_args)
+        signature_step = next((i for i, s in enumerate(signatures) if s == signature), step)
+        changes = [name for name in signature if rows and signature[name] != signatures[-1][name]]
+        signatures.append(signature)
         with (run_dir / "ordinary.log").open("a") as stream:
             stream.write(f"update {step}\n{ordinary_log}")
 
         events.clear()
-        with redirect_stdout(io.StringIO()):
+        with observe_compiles(jax, replay) as diagnostic_compiles, redirect_stdout(io.StringIO()):
             diagnostic_output = replay.run(*inputs)
             jax.block_until_ready((diagnostic_output, warm_state(replay)))
             jax.effects_barrier()
         failures = compare(controller, replay, output, diagnostic_output)
         diag = diagnostic_record(events, ordinary_log, not failures)
+        core = {}
+        for variant, core_solver in core_solvers.items():
+            result = measure_core(core_solver, controller.solve_args, signature, executables[variant], jax)
+            core[variant] = core_record(*result, controller.raw, diag,
+                                        print_enabled=variant == "with_print")
         u, X, U = output[:3]
         x_next = plant(x, u, dt)
         predicted = jax.vmap(plant, in_axes=(0, 0, None))(X[:-1], U, dt)
@@ -173,6 +236,10 @@ def rollout(args, device, provenance, gpu_info):
         row = dict(box_violation=float(max(0., np.max(box_g), np.max(terminal_g))),
                    min_obstacle_clearance=float(np.min(clearance)), step=step, phase="startup" if step == 0 else "subsequent",
                    latency_ms=ms, actual_state=np.asarray(x).tolist(), control=np.asarray(u).tolist(),
+                   core_replay=core,
+                   compilation=dict(input_signature=signature, first_seen_at=signature_step,
+                                    changed_arguments=changes, ordinary=ordinary_compiles,
+                                    diagnostic=diagnostic_compiles),
                    next_state=np.asarray(x_next).tolist(), diagnostics=diag,
                    agreement_failed_leaves=failures,
                    initial_defect=float(np.max(np.abs(np.asarray(X[0]-x)))),
@@ -197,9 +264,30 @@ def rollout(args, device, provenance, gpu_info):
                 and np.isfinite(r["next_state"]).all()]
     passed = len(rows) == args.updates and all(r["diagnostics"]["inner_convergence_verified"]
                                                and np.isfinite(r["next_state"]).all() for r in rows)
+
+    def cohort(samples, latency, accepted):
+        qualified = [r for r in samples if accepted(r)]
+        return dict(all=stats([latency(r) for r in samples]),
+                    verified=stats([latency(r) for r in qualified]),
+                    steps=[r["step"] for r in samples], verified_steps=[r["step"] for r in qualified])
+
+    warmed_full = [r for r in rows[1:] if not r["compilation"]["ordinary"]]
+    latencies = {"full_update": lambda r: r["latency_ms"]}
+    verified_at = {"full_update": lambda r: r["diagnostics"]["inner_convergence_verified"]}
+    for variant in core_solvers:
+        name = f"core_replay_{variant}"
+        latencies[name] = lambda r, v=variant: r["core_replay"][v]["latency_ms"]
+        verified_at[name] = lambda r, v=variant: r["core_replay"][v]["inner_convergence_attributed"]
+    warmed = {name: cohort(warmed_full if name == "full_update" else rows[1:],
+                           latency, verified_at[name]) for name, latency in latencies.items()}
+    matched = {name: cohort(warmed_full, latency,
+                            lambda r: all(check(r) for check in verified_at.values()))
+               for name, latency in latencies.items()}
     write_json(run_dir / "summary.json", dict(startup_ms=rows[0]["latency_ms"],
                subsequent_all=stats([r["latency_ms"] for r in rows[1:]]),
                subsequent_verified_inner_solves=stats([r["latency_ms"] for r in verified]),
+               warmed_timings=warmed,
+               matched_warmed_timings=matched,
                all_updates_verified=bool(passed)))
     return 0 if passed else 2
 
@@ -211,6 +299,8 @@ def main():
     p.add_argument("--updates", type=int, default=2)
     p.add_argument("--sls-limit", type=int, default=10)
     p.add_argument("--admm-limit", type=int, default=400)
+    p.add_argument("--print-free-core", action="store_true",
+                   help="also time an isolated core replay without the ADMM print callback")
     p.add_argument("--output-dir", type=Path)
     args = p.parse_args()
     if min(args.horizon, args.updates, args.sls_limit, args.admm_limit) < 1:
@@ -220,6 +310,8 @@ def main():
     os.environ["JAX_PLATFORMS"] = "cuda,cpu"
     import jax
     jax.config.update("jax_enable_x64", False)
+    if args.mode == "rollout":
+        jax.config.update("jax_enable_compilation_cache", False)
     try:
         devices = jax.devices("gpu")
     except RuntimeError as exc:

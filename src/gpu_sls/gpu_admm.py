@@ -416,7 +416,8 @@ def get_K(tilde_R, tilde_M, A, B, P):
         return scipy.linalg.solve(G, -H)
     return vmap(one)(jnp.arange(T))
 
-def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rho, *, diagnostic_hook=None):
+def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rho,
+                      *, diagnostic_hook=None, debug_print=True):
     rho_max = cfg.rho_max
     def one_iter(carry):
         (it, tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M, 
@@ -537,10 +538,11 @@ def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rh
 
     it, _, _, _, _, _, x_bar, u_bar, y_bar, w_bar, rho_final, _, _, _, P_final, p_final, K, rp_norm, rd_norm, eps_pri, eps_dual, converged = out
     v = dual_lqr(x_bar, P_final, p_final)
-    jax.debug.print(
-        "ADMM done: Total Iterations={} converged={} rho={:.3e} rp={:.3e} (<= {:.3e}) rd={:.3e} (<= {:.3e}) Rho0 {:.3e}",
-        it - 1, converged, rho_final, rp_norm, eps_pri, rd_norm, eps_dual, rho0
-    )
+    if debug_print:
+        jax.debug.print(
+            "ADMM done: Total Iterations={} converged={} rho={:.3e} rp={:.3e} (<= {:.3e}) rd={:.3e} (<= {:.3e}) Rho0 {:.3e}",
+            it - 1, converged, rho_final, rp_norm, eps_pri, rd_norm, eps_dual, rho0
+        )
     if diagnostic_hook is not None:
         jax.debug.callback(partial(diagnostic_hook, "admm"), it - 1, rp_norm, rd_norm,
                            eps_pri, eps_dual, converged, ordered=True)

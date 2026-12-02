@@ -166,6 +166,7 @@ def compute_search_direction(
         dX, dU, dV, w1, y1, rho1, _, converged_admm = constrained_solve(
             admm_config, Q, q, R, r, M, A, B, c, C_all, D_all, f_all, w, y, rho,
             diagnostic_hook=sls_config.diagnostic_hook,
+            debug_print=sls_config.admm_debug_print,
         )
         backoffs = jnp.zeros((T + 1, nc - n_obs))
         Phi_x   = jnp.zeros((T + 1, T + 1, nx, nx))
