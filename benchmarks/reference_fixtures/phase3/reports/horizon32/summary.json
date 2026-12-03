@@ -1,0 +1,52 @@
+{
+  "startup_ms": 36895.578377,
+  "subsequent_all": {
+    "count": 1,
+    "q1_ms": 22461.178848,
+    "median_ms": 22461.178848,
+    "q3_ms": 22461.178848
+  },
+  "subsequent_verified_inner_solves": {
+    "count": 1,
+    "q1_ms": 22461.178848,
+    "median_ms": 22461.178848,
+    "q3_ms": 22461.178848
+  },
+  "warmed_timings": {
+    "full_update": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    }
+  },
+  "matched_warmed_timings": {
+    "full_update": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    }
+  },
+  "all_updates_verified": false
+}

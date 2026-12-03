@@ -1,0 +1,831 @@
+{
+  "component": "admm_setup",
+  "mpc_update": 1,
+  "outer_sqp_iteration": 0,
+  "sls_iteration": 1,
+  "controller_phase": null,
+  "horizon": 32,
+  "precision": "float32",
+  "workload": "verified_converged",
+  "source_commit": "55d70f68663ee4f865b73aea04597686f6545a96",
+  "source_git_status": "",
+  "submodule_commit": "273d78dec439ed270af6f9cb8340af801fefd332",
+  "sqp": {
+    "max_sqp_iterations": 1,
+    "feas_tol": 0.01,
+    "step_tol": 0.0001,
+    "warm_start": true,
+    "line_search": false
+  },
+  "sls": {
+    "max_sls_iterations": 3,
+    "sls_primal_tol": 0.01,
+    "enable_fastsls": true,
+    "warm_start": true,
+    "rti": true,
+    "initialize_nominal": true,
+    "max_initial_sqp_iterations": 0,
+    "diagnostic_hook": null,
+    "admm_debug_print": true,
+    "component_hook": null,
+    "capture_sls_iteration": 1
+  },
+  "admm": {
+    "rho_update_frequency": 25,
+    "max_iterations": 400,
+    "eps_abs": 0.1,
+    "eps_rel": 0.01,
+    "rho_max": 1000000.0,
+    "initial_rho": 1.0
+  },
+  "captured_sls_count": 2,
+  "captured_sls_converged": true,
+  "captured_admm": [
+    {
+      "iterations": 20,
+      "primal": 0.15306949615478516,
+      "dual": 0.04629585146903992,
+      "primal_threshold": 0.19714614748954773,
+      "dual_threshold": 0.14054293930530548,
+      "converged": true
+    }
+  ],
+  "inputs": {
+    "Q": {
+      "shape": [
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "q": {
+      "shape": [
+        33,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "R": {
+      "shape": [
+        32,
+        4,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "r": {
+      "shape": [
+        32,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "M": {
+      "shape": [
+        32,
+        12,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "A": {
+      "shape": [
+        32,
+        12,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "B": {
+      "shape": [
+        32,
+        12,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "C": {
+      "shape": [
+        33,
+        33,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "D": {
+      "shape": [
+        33,
+        33,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "f": {
+      "shape": [
+        33,
+        33
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "w": {
+      "shape": [
+        33,
+        33
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "y": {
+      "shape": [
+        33,
+        33
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "rho": {
+      "shape": [],
+      "dtype": "float32",
+      "weak_type": false
+    }
+  },
+  "outputs": {
+    "R_padded": {
+      "shape": [
+        33,
+        4,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "r_padded": {
+      "shape": [
+        33,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "M_padded": {
+      "shape": [
+        33,
+        12,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "f_shifted": {
+      "shape": [
+        33,
+        33
+      ],
+      "dtype": "float32"
+    },
+    "tilde_Q": {
+      "shape": [
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "tilde_q": {
+      "shape": [
+        33,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "tilde_R": {
+      "shape": [
+        33,
+        4,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "tilde_r": {
+      "shape": [
+        33,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "tilde_M": {
+      "shape": [
+        33,
+        12,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "cache_Ar": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "cache_Al": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "cache_ArC": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "cache_AlP": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "cache_Cn": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "cache_Pn": {
+      "shape": [
+        12,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "BRinv": {
+      "shape": [
+        32,
+        12,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "MRinv": {
+      "shape": [
+        32,
+        12,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "P": {
+      "shape": [
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "K": {
+      "shape": [
+        32,
+        4,
+        12
+      ],
+      "dtype": "float32"
+    }
+  },
+  "measurement": "isolated_replay",
+  "samples_ms": [
+    3.185804,
+    2.58422
+  ],
+  "q1_ms": 2.734616,
+  "median_ms": 2.885012,
+  "q3_ms": 3.0354080000000003,
+  "lower_and_compile_ms": 1795.603366,
+  "numerical_agreement": false,
+  "disagreements": [
+    {
+      "repeat": 0,
+      "failed_outputs": [
+        "cache_Ar",
+        "cache_Al",
+        "cache_ArC",
+        "cache_AlP",
+        "cache_Cn",
+        "cache_Pn",
+        "P",
+        "K"
+      ],
+      "output_errors": {
+        "cache_Ar": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 3.258511424064636e-05,
+          "relative_l2_error": 7.193820673715511e-06,
+          "max_abs_index": [
+            1,
+            7,
+            10,
+            10
+          ],
+          "expected_at_max": 0.06049966439604759,
+          "actual_at_max": 0.06053224951028824,
+          "outside_tolerance_count": 73,
+          "outside_tolerance_fraction": 0.0012801627384960719
+        },
+        "cache_Al": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0034589767456054688,
+          "relative_l2_error": 0.00015322738141876287,
+          "max_abs_index": [
+            10,
+            26,
+            4,
+            10
+          ],
+          "expected_at_max": -5.916551113128662,
+          "actual_at_max": -5.913092136383057,
+          "outside_tolerance_count": 746,
+          "outside_tolerance_fraction": 0.013082210998877665
+        },
+        "cache_ArC": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 2.9265880584716797e-05,
+          "relative_l2_error": 3.644178140900757e-05,
+          "max_abs_index": [
+            1,
+            7,
+            9,
+            9
+          ],
+          "expected_at_max": 0.0874437615275383,
+          "actual_at_max": 0.08747302740812302,
+          "outside_tolerance_count": 26,
+          "outside_tolerance_fraction": 0.00045594837261503927
+        },
+        "cache_AlP": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0343017578125,
+          "relative_l2_error": 0.0001781332942964205,
+          "max_abs_index": [
+            10,
+            30,
+            2,
+            2
+          ],
+          "expected_at_max": 1086.270263671875,
+          "actual_at_max": 1085.2359619140625,
+          "outside_tolerance_count": 2080,
+          "outside_tolerance_fraction": 0.03647586980920314
+        },
+        "cache_Cn": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0002613067626953125,
+          "relative_l2_error": 0.00016528620880804944,
+          "max_abs_index": [
+            1,
+            19,
+            9,
+            9
+          ],
+          "expected_at_max": 1.474120020866394,
+          "actual_at_max": 1.4738587141036987,
+          "outside_tolerance_count": 87,
+          "outside_tolerance_fraction": 0.0015256734006734007
+        },
+        "cache_Pn": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0,
+          "relative_l2_error": 0.00019395040010863733,
+          "max_abs_index": [
+            9,
+            29,
+            2,
+            2
+          ],
+          "expected_at_max": 1135.0,
+          "actual_at_max": 1134.0,
+          "outside_tolerance_count": 1532,
+          "outside_tolerance_fraction": 0.0268658810325477
+        },
+        "P": {
+          "expected_shape": [
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0,
+          "relative_l2_error": 0.00019884035036918108,
+          "max_abs_index": [
+            2,
+            2,
+            2
+          ],
+          "expected_at_max": 1138.0,
+          "actual_at_max": 1137.0,
+          "outside_tolerance_count": 1402,
+          "outside_tolerance_fraction": 0.29503367003367004
+        },
+        "K": {
+          "expected_shape": [
+            32,
+            4,
+            12
+          ],
+          "actual_shape": [
+            32,
+            4,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0036008358001708984,
+          "relative_l2_error": 0.0004295608610129608,
+          "max_abs_index": [
+            8,
+            0,
+            2
+          ],
+          "expected_at_max": -3.74273943901062,
+          "actual_at_max": -3.746340274810791,
+          "outside_tolerance_count": 399,
+          "outside_tolerance_fraction": 0.259765625
+        }
+      }
+    },
+    {
+      "repeat": 1,
+      "failed_outputs": [
+        "cache_Ar",
+        "cache_Al",
+        "cache_ArC",
+        "cache_AlP",
+        "cache_Cn",
+        "cache_Pn",
+        "P",
+        "K"
+      ],
+      "output_errors": {
+        "cache_Ar": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 3.258511424064636e-05,
+          "relative_l2_error": 7.193820673715511e-06,
+          "max_abs_index": [
+            1,
+            7,
+            10,
+            10
+          ],
+          "expected_at_max": 0.06049966439604759,
+          "actual_at_max": 0.06053224951028824,
+          "outside_tolerance_count": 73,
+          "outside_tolerance_fraction": 0.0012801627384960719
+        },
+        "cache_Al": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0034589767456054688,
+          "relative_l2_error": 0.00015322738141876287,
+          "max_abs_index": [
+            10,
+            26,
+            4,
+            10
+          ],
+          "expected_at_max": -5.916551113128662,
+          "actual_at_max": -5.913092136383057,
+          "outside_tolerance_count": 746,
+          "outside_tolerance_fraction": 0.013082210998877665
+        },
+        "cache_ArC": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 2.9265880584716797e-05,
+          "relative_l2_error": 3.644178140900757e-05,
+          "max_abs_index": [
+            1,
+            7,
+            9,
+            9
+          ],
+          "expected_at_max": 0.0874437615275383,
+          "actual_at_max": 0.08747302740812302,
+          "outside_tolerance_count": 26,
+          "outside_tolerance_fraction": 0.00045594837261503927
+        },
+        "cache_AlP": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0343017578125,
+          "relative_l2_error": 0.0001781332942964205,
+          "max_abs_index": [
+            10,
+            30,
+            2,
+            2
+          ],
+          "expected_at_max": 1086.270263671875,
+          "actual_at_max": 1085.2359619140625,
+          "outside_tolerance_count": 2080,
+          "outside_tolerance_fraction": 0.03647586980920314
+        },
+        "cache_Cn": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0002613067626953125,
+          "relative_l2_error": 0.00016528620880804944,
+          "max_abs_index": [
+            1,
+            19,
+            9,
+            9
+          ],
+          "expected_at_max": 1.474120020866394,
+          "actual_at_max": 1.4738587141036987,
+          "outside_tolerance_count": 87,
+          "outside_tolerance_fraction": 0.0015256734006734007
+        },
+        "cache_Pn": {
+          "expected_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            12,
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0,
+          "relative_l2_error": 0.00019395040010863733,
+          "max_abs_index": [
+            9,
+            29,
+            2,
+            2
+          ],
+          "expected_at_max": 1135.0,
+          "actual_at_max": 1134.0,
+          "outside_tolerance_count": 1532,
+          "outside_tolerance_fraction": 0.0268658810325477
+        },
+        "P": {
+          "expected_shape": [
+            33,
+            12,
+            12
+          ],
+          "actual_shape": [
+            33,
+            12,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 1.0,
+          "relative_l2_error": 0.00019884035036918108,
+          "max_abs_index": [
+            2,
+            2,
+            2
+          ],
+          "expected_at_max": 1138.0,
+          "actual_at_max": 1137.0,
+          "outside_tolerance_count": 1402,
+          "outside_tolerance_fraction": 0.29503367003367004
+        },
+        "K": {
+          "expected_shape": [
+            32,
+            4,
+            12
+          ],
+          "actual_shape": [
+            32,
+            4,
+            12
+          ],
+          "expected_dtype": "float32",
+          "actual_dtype": "float32",
+          "expected_nonfinite": 0,
+          "actual_nonfinite": 0,
+          "max_abs_error": 0.0036008358001708984,
+          "relative_l2_error": 0.0004295608610129608,
+          "max_abs_index": [
+            8,
+            0,
+            2
+          ],
+          "expected_at_max": -3.74273943901062,
+          "actual_at_max": -3.746340274810791,
+          "outside_tolerance_count": 399,
+          "outside_tolerance_fraction": 0.259765625
+        }
+      }
+    }
+  ],
+  "unverified_diagnostic_fixture": "unverified_diagnostic_fixtures/update-1/admm_setup",
+  "fixture_status": "unverified_replay_disagreement"
+}

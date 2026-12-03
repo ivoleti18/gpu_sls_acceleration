@@ -1,0 +1,134 @@
+{
+  "startup_ms": 45017.273674,
+  "subsequent_all": {
+    "count": 5,
+    "q1_ms": 1784.245962,
+    "median_ms": 1796.332975,
+    "q3_ms": 1798.046822
+  },
+  "subsequent_verified_inner_solves": {
+    "count": 2,
+    "q1_ms": 8150.75804675,
+    "median_ms": 14796.3659375,
+    "q3_ms": 21441.97382825
+  },
+  "warmed_timings": {
+    "full_update": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    },
+    "core_replay_with_print": {
+      "all": {
+        "count": 5,
+        "q1_ms": 1094.845105,
+        "median_ms": 1361.09562,
+        "q3_ms": 1363.51617
+      },
+      "verified": {
+        "count": 2,
+        "q1_ms": 536.74182325,
+        "median_ms": 722.7762505000001,
+        "q3_ms": 908.8106777500001
+      },
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "verified_steps": [
+        1,
+        5
+      ]
+    },
+    "core_replay_print_free": {
+      "all": {
+        "count": 5,
+        "q1_ms": 1078.685533,
+        "median_ms": 1342.247906,
+        "q3_ms": 1344.616878
+      },
+      "verified": {
+        "count": 2,
+        "q1_ms": 528.8458262500001,
+        "median_ms": 712.1257285,
+        "q3_ms": 895.40563075
+      },
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "verified_steps": [
+        1,
+        5
+      ]
+    }
+  },
+  "matched_warmed_timings": {
+    "full_update": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    },
+    "core_replay_with_print": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    },
+    "core_replay_print_free": {
+      "all": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "verified": {
+        "count": 0,
+        "q1_ms": null,
+        "median_ms": null,
+        "q3_ms": null
+      },
+      "steps": [],
+      "verified_steps": []
+    }
+  },
+  "all_updates_verified": false
+}

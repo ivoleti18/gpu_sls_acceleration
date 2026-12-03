@@ -1,0 +1,917 @@
+{
+  "phase2_commit": "89353aeae6c366524a54ab6993e94ae050592e2c",
+  "current_commit": "55d70f68663ee4f865b73aea04597686f6545a96",
+  "submodule_commit": "273d78dec439ed270af6f9cb8340af801fefd332",
+  "device": "cuda:0",
+  "jax": "0.8.1",
+  "components": {
+    "admm_setup": {
+      "reconstructed_value_mismatches": [],
+      "current_vs_capture": {
+        "failed_outputs": [
+          "cache_Ar",
+          "cache_Al",
+          "cache_ArC",
+          "cache_AlP",
+          "cache_Cn",
+          "cache_Pn",
+          "P",
+          "K"
+        ],
+        "output_errors": {
+          "cache_Ar": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 3.258511424064636e-05,
+            "relative_l2_error": 7.193820673715511e-06,
+            "max_abs_index": [
+              1,
+              7,
+              10,
+              10
+            ],
+            "expected_at_max": 0.06049966439604759,
+            "actual_at_max": 0.06053224951028824,
+            "outside_tolerance_count": 73,
+            "outside_tolerance_fraction": 0.0012801627384960719
+          },
+          "cache_Al": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0034589767456054688,
+            "relative_l2_error": 0.00015322738141876287,
+            "max_abs_index": [
+              10,
+              26,
+              4,
+              10
+            ],
+            "expected_at_max": -5.916551113128662,
+            "actual_at_max": -5.913092136383057,
+            "outside_tolerance_count": 746,
+            "outside_tolerance_fraction": 0.013082210998877665
+          },
+          "cache_ArC": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 2.9265880584716797e-05,
+            "relative_l2_error": 3.644178140900757e-05,
+            "max_abs_index": [
+              1,
+              7,
+              9,
+              9
+            ],
+            "expected_at_max": 0.0874437615275383,
+            "actual_at_max": 0.08747302740812302,
+            "outside_tolerance_count": 26,
+            "outside_tolerance_fraction": 0.00045594837261503927
+          },
+          "cache_AlP": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0343017578125,
+            "relative_l2_error": 0.0001781332942964205,
+            "max_abs_index": [
+              10,
+              30,
+              2,
+              2
+            ],
+            "expected_at_max": 1086.270263671875,
+            "actual_at_max": 1085.2359619140625,
+            "outside_tolerance_count": 2080,
+            "outside_tolerance_fraction": 0.03647586980920314
+          },
+          "cache_Cn": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0002613067626953125,
+            "relative_l2_error": 0.00016528620880804944,
+            "max_abs_index": [
+              1,
+              19,
+              9,
+              9
+            ],
+            "expected_at_max": 1.474120020866394,
+            "actual_at_max": 1.4738587141036987,
+            "outside_tolerance_count": 87,
+            "outside_tolerance_fraction": 0.0015256734006734007
+          },
+          "cache_Pn": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0,
+            "relative_l2_error": 0.00019395040010863733,
+            "max_abs_index": [
+              9,
+              29,
+              2,
+              2
+            ],
+            "expected_at_max": 1135.0,
+            "actual_at_max": 1134.0,
+            "outside_tolerance_count": 1532,
+            "outside_tolerance_fraction": 0.0268658810325477
+          },
+          "P": {
+            "expected_shape": [
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0,
+            "relative_l2_error": 0.00019884035036918108,
+            "max_abs_index": [
+              2,
+              2,
+              2
+            ],
+            "expected_at_max": 1138.0,
+            "actual_at_max": 1137.0,
+            "outside_tolerance_count": 1402,
+            "outside_tolerance_fraction": 0.29503367003367004
+          },
+          "K": {
+            "expected_shape": [
+              32,
+              4,
+              12
+            ],
+            "actual_shape": [
+              32,
+              4,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0036008358001708984,
+            "relative_l2_error": 0.0004295608610129608,
+            "max_abs_index": [
+              8,
+              0,
+              2
+            ],
+            "expected_at_max": -3.74273943901062,
+            "actual_at_max": -3.746340274810791,
+            "outside_tolerance_count": 399,
+            "outside_tolerance_fraction": 0.259765625
+          }
+        }
+      },
+      "phase2_vs_capture": {
+        "failed_outputs": [
+          "cache_Ar",
+          "cache_Al",
+          "cache_ArC",
+          "cache_AlP",
+          "cache_Cn",
+          "cache_Pn",
+          "P",
+          "K"
+        ],
+        "output_errors": {
+          "cache_Ar": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 3.258511424064636e-05,
+            "relative_l2_error": 7.193820673715511e-06,
+            "max_abs_index": [
+              1,
+              7,
+              10,
+              10
+            ],
+            "expected_at_max": 0.06049966439604759,
+            "actual_at_max": 0.06053224951028824,
+            "outside_tolerance_count": 73,
+            "outside_tolerance_fraction": 0.0012801627384960719
+          },
+          "cache_Al": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0034589767456054688,
+            "relative_l2_error": 0.00015322738141876287,
+            "max_abs_index": [
+              10,
+              26,
+              4,
+              10
+            ],
+            "expected_at_max": -5.916551113128662,
+            "actual_at_max": -5.913092136383057,
+            "outside_tolerance_count": 746,
+            "outside_tolerance_fraction": 0.013082210998877665
+          },
+          "cache_ArC": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 2.9265880584716797e-05,
+            "relative_l2_error": 3.644178140900757e-05,
+            "max_abs_index": [
+              1,
+              7,
+              9,
+              9
+            ],
+            "expected_at_max": 0.0874437615275383,
+            "actual_at_max": 0.08747302740812302,
+            "outside_tolerance_count": 26,
+            "outside_tolerance_fraction": 0.00045594837261503927
+          },
+          "cache_AlP": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0343017578125,
+            "relative_l2_error": 0.0001781332942964205,
+            "max_abs_index": [
+              10,
+              30,
+              2,
+              2
+            ],
+            "expected_at_max": 1086.270263671875,
+            "actual_at_max": 1085.2359619140625,
+            "outside_tolerance_count": 2080,
+            "outside_tolerance_fraction": 0.03647586980920314
+          },
+          "cache_Cn": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0002613067626953125,
+            "relative_l2_error": 0.00016528620880804944,
+            "max_abs_index": [
+              1,
+              19,
+              9,
+              9
+            ],
+            "expected_at_max": 1.474120020866394,
+            "actual_at_max": 1.4738587141036987,
+            "outside_tolerance_count": 87,
+            "outside_tolerance_fraction": 0.0015256734006734007
+          },
+          "cache_Pn": {
+            "expected_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              12,
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0,
+            "relative_l2_error": 0.00019395040010863733,
+            "max_abs_index": [
+              9,
+              29,
+              2,
+              2
+            ],
+            "expected_at_max": 1135.0,
+            "actual_at_max": 1134.0,
+            "outside_tolerance_count": 1532,
+            "outside_tolerance_fraction": 0.0268658810325477
+          },
+          "P": {
+            "expected_shape": [
+              33,
+              12,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 1.0,
+            "relative_l2_error": 0.00019884035036918108,
+            "max_abs_index": [
+              2,
+              2,
+              2
+            ],
+            "expected_at_max": 1138.0,
+            "actual_at_max": 1137.0,
+            "outside_tolerance_count": 1402,
+            "outside_tolerance_fraction": 0.29503367003367004
+          },
+          "K": {
+            "expected_shape": [
+              32,
+              4,
+              12
+            ],
+            "actual_shape": [
+              32,
+              4,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0036008358001708984,
+            "relative_l2_error": 0.0004295608610129608,
+            "max_abs_index": [
+              8,
+              0,
+              2
+            ],
+            "expected_at_max": -3.74273943901062,
+            "actual_at_max": -3.746340274810791,
+            "outside_tolerance_count": 399,
+            "outside_tolerance_fraction": 0.259765625
+          }
+        }
+      },
+      "current_vs_phase2": {
+        "failed_outputs": [],
+        "output_errors": {}
+      }
+    },
+    "nominal_admm": {
+      "reconstructed_value_mismatches": [],
+      "current_vs_capture": {
+        "failed_outputs": [
+          "x",
+          "u",
+          "v",
+          "w",
+          "y",
+          "mu"
+        ],
+        "output_errors": {
+          "x": {
+            "expected_shape": [
+              33,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0029985010623931885,
+            "relative_l2_error": 0.0025961562507399324,
+            "max_abs_index": [
+              6,
+              10
+            ],
+            "expected_at_max": -0.3867475390434265,
+            "actual_at_max": -0.3897460401058197,
+            "outside_tolerance_count": 333,
+            "outside_tolerance_fraction": 0.8409090909090909
+          },
+          "u": {
+            "expected_shape": [
+              32,
+              4
+            ],
+            "actual_shape": [
+              32,
+              4
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.002728968858718872,
+            "relative_l2_error": 0.0005015283632118649,
+            "max_abs_index": [
+              6,
+              2
+            ],
+            "expected_at_max": 0.00011613965034484863,
+            "actual_at_max": 0.0028451085090637207,
+            "outside_tolerance_count": 114,
+            "outside_tolerance_fraction": 0.890625
+          },
+          "v": {
+            "expected_shape": [
+              33,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.021350860595703125,
+            "relative_l2_error": 0.0018262675600188728,
+            "max_abs_index": [
+              12,
+              0
+            ],
+            "expected_at_max": 4.491987228393555,
+            "actual_at_max": 4.470636367797852,
+            "outside_tolerance_count": 363,
+            "outside_tolerance_fraction": 0.9166666666666666
+          },
+          "w": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0029985010623931885,
+            "relative_l2_error": 0.0006827348718710623,
+            "max_abs_index": [
+              6,
+              10
+            ],
+            "expected_at_max": -0.3867475390434265,
+            "actual_at_max": -0.3897460401058197,
+            "outside_tolerance_count": 910,
+            "outside_tolerance_fraction": 0.8356290174471993
+          },
+          "y": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0003425180912017822,
+            "relative_l2_error": 9.165868122307767e-05,
+            "max_abs_index": [
+              27,
+              32
+            ],
+            "expected_at_max": 0.4596153199672699,
+            "actual_at_max": 0.4592728018760681,
+            "outside_tolerance_count": 6,
+            "outside_tolerance_fraction": 0.005509641873278237
+          },
+          "mu": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0003425180912017822,
+            "relative_l2_error": 9.165868122307767e-05,
+            "max_abs_index": [
+              27,
+              32
+            ],
+            "expected_at_max": 0.4596153199672699,
+            "actual_at_max": 0.4592728018760681,
+            "outside_tolerance_count": 6,
+            "outside_tolerance_fraction": 0.005509641873278237
+          }
+        }
+      },
+      "phase2_vs_capture": {
+        "failed_outputs": [
+          "x",
+          "u",
+          "v",
+          "w",
+          "y",
+          "mu"
+        ],
+        "output_errors": {
+          "x": {
+            "expected_shape": [
+              33,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0029985010623931885,
+            "relative_l2_error": 0.0025961562507399324,
+            "max_abs_index": [
+              6,
+              10
+            ],
+            "expected_at_max": -0.3867475390434265,
+            "actual_at_max": -0.3897460401058197,
+            "outside_tolerance_count": 333,
+            "outside_tolerance_fraction": 0.8409090909090909
+          },
+          "u": {
+            "expected_shape": [
+              32,
+              4
+            ],
+            "actual_shape": [
+              32,
+              4
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.002728968858718872,
+            "relative_l2_error": 0.0005015283632118649,
+            "max_abs_index": [
+              6,
+              2
+            ],
+            "expected_at_max": 0.00011613965034484863,
+            "actual_at_max": 0.0028451085090637207,
+            "outside_tolerance_count": 114,
+            "outside_tolerance_fraction": 0.890625
+          },
+          "v": {
+            "expected_shape": [
+              33,
+              12
+            ],
+            "actual_shape": [
+              33,
+              12
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.021350860595703125,
+            "relative_l2_error": 0.0018262675600188728,
+            "max_abs_index": [
+              12,
+              0
+            ],
+            "expected_at_max": 4.491987228393555,
+            "actual_at_max": 4.470636367797852,
+            "outside_tolerance_count": 363,
+            "outside_tolerance_fraction": 0.9166666666666666
+          },
+          "w": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0029985010623931885,
+            "relative_l2_error": 0.0006827348718710623,
+            "max_abs_index": [
+              6,
+              10
+            ],
+            "expected_at_max": -0.3867475390434265,
+            "actual_at_max": -0.3897460401058197,
+            "outside_tolerance_count": 910,
+            "outside_tolerance_fraction": 0.8356290174471993
+          },
+          "y": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0003425180912017822,
+            "relative_l2_error": 9.165868122307767e-05,
+            "max_abs_index": [
+              27,
+              32
+            ],
+            "expected_at_max": 0.4596153199672699,
+            "actual_at_max": 0.4592728018760681,
+            "outside_tolerance_count": 6,
+            "outside_tolerance_fraction": 0.005509641873278237
+          },
+          "mu": {
+            "expected_shape": [
+              33,
+              33
+            ],
+            "actual_shape": [
+              33,
+              33
+            ],
+            "expected_dtype": "float32",
+            "actual_dtype": "float32",
+            "expected_nonfinite": 0,
+            "actual_nonfinite": 0,
+            "max_abs_error": 0.0003425180912017822,
+            "relative_l2_error": 9.165868122307767e-05,
+            "max_abs_index": [
+              27,
+              32
+            ],
+            "expected_at_max": 0.4596153199672699,
+            "actual_at_max": 0.4592728018760681,
+            "outside_tolerance_count": 6,
+            "outside_tolerance_fraction": 0.005509641873278237
+          }
+        }
+      },
+      "current_vs_phase2": {
+        "failed_outputs": [],
+        "output_errors": {}
+      },
+      "diagnostics": {
+        "captured": {
+          "iterations": 20,
+          "primal": 0.15306949615478516,
+          "dual": 0.04629585146903992,
+          "primal_threshold": 0.19714614748954773,
+          "dual_threshold": 0.14054293930530548,
+          "converged": true
+        },
+        "current_isolated": {
+          "iterations": 20,
+          "primal": 0.15306854248046875,
+          "dual": 0.04629140347242355,
+          "primal_threshold": 0.19714614748954773,
+          "dual_threshold": 0.14054082334041595,
+          "converged": true
+        },
+        "phase2_isolated": {
+          "iterations": 20,
+          "primal": 0.15306854248046875,
+          "dual": 0.04629140347242355,
+          "primal_threshold": 0.19714614748954773,
+          "dual_threshold": 0.14054082334041595,
+          "converged": true
+        },
+        "current_vs_capture": {
+          "failed_outputs": [
+            "dual"
+          ],
+          "output_errors": {
+            "dual": {
+              "expected_shape": [],
+              "actual_shape": [],
+              "expected_dtype": "float64",
+              "actual_dtype": "float64",
+              "expected_nonfinite": 0,
+              "actual_nonfinite": 0,
+              "max_abs_error": 4.447996616363525e-06,
+              "relative_l2_error": 9.607765005333356e-05,
+              "max_abs_index": [],
+              "expected_at_max": 0.04629585146903992,
+              "actual_at_max": 0.04629140347242355,
+              "outside_tolerance_count": 1,
+              "outside_tolerance_fraction": 1.0
+            }
+          }
+        },
+        "phase2_vs_capture": {
+          "failed_outputs": [
+            "dual"
+          ],
+          "output_errors": {
+            "dual": {
+              "expected_shape": [],
+              "actual_shape": [],
+              "expected_dtype": "float64",
+              "actual_dtype": "float64",
+              "expected_nonfinite": 0,
+              "actual_nonfinite": 0,
+              "max_abs_error": 4.447996616363525e-06,
+              "relative_l2_error": 9.607765005333356e-05,
+              "max_abs_index": [],
+              "expected_at_max": 0.04629585146903992,
+              "actual_at_max": 0.04629140347242355,
+              "outside_tolerance_count": 1,
+              "outside_tolerance_fraction": 1.0
+            }
+          }
+        },
+        "current_vs_phase2": {
+          "failed_outputs": [],
+          "output_errors": {}
+        },
+        "current_hook_vs_clean": {
+          "failed_outputs": [],
+          "output_errors": {}
+        },
+        "phase2_hook_vs_clean": {
+          "failed_outputs": [],
+          "output_errors": {}
+        }
+      }
+    }
+  },
+  "capture_pair": {
+    "operand_differences": [],
+    "metadata_differences": []
+  }
+}

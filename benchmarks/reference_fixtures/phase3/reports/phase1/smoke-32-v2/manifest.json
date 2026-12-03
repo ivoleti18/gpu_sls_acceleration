@@ -1,0 +1,146 @@
+{
+  "source_sha256": {
+    "benchmarks/source_isolation.py": "0f0f14bdec37ad0068bc51fd68aadee2b5846ce1b5cf5e9a0020942c64bc8c1d",
+    "benchmarks/rti_scenario.py": "9b73e033de4b736d1447edefc1a0e1c688ee183a8c52889ba1eb2aa6059704e7",
+    "benchmarks/rti_benchmark.py": "9628440f0826c9ae229024c8588b5a6b1039a69c58c327721c4b6277e86d4d1a",
+    "examples/quadrotor/quadrotor.py": "ab53caf3114f9c818938bbc2221c95d7b7bfb3a3ca66a0e55f34208a2e2a4362",
+    "src/gpu_sls/gpu_sls.py": "884f230e7ca39f254557533990fc085c27a66fbb9f2de51a46405352076835c3",
+    "src/gpu_sls/legged_mpc.py": "338adb22f738d1a6e2d950d6933f9ac2f94715d066a7d68a7cabafe32136b173",
+    "src/gpu_sls/gpu_sqp.py": "007508056a1f7d74309df3a9c1e121cb0b033d69aeac2ccf790949b4739862db",
+    "src/gpu_sls/generic_mpc.py": "07124435c0666adad9f5274d0fdbb77ea5f539d693ed74308771982f2ff16df0",
+    "src/gpu_sls/gpu_admm.py": "041a490fb981b8b86c29a9330b705d235a9ed15908f6c9783a8c2327e7fed19a",
+    "src/gpu_sls/utils/constraint_utils.py": "1486baf5e9671b927473c4fa5fe70253cf0ca15fdea00852e876fb011634a3c3"
+  },
+  "source": {
+    "checkout": "/home/ors/gpu_sls_acceleration_team/rti-benchmark",
+    "commit": "7de82176e010b4f1ca4644fd626f6e1987d6b7fe",
+    "branch": "benchmark/rti-v1",
+    "git_status": "",
+    "submodule_commit": "273d78dec439ed270af6f9cb8340af801fefd332",
+    "module_origins": {
+      "gpu_sls": {
+        "file": null,
+        "search_paths": [
+          "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls"
+        ]
+      },
+      "gpu_sls.external": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/__init__.py",
+        "search_paths": [
+          "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external"
+        ]
+      },
+      "gpu_sls.external.primal_dual_ilqr": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/__init__.py",
+        "search_paths": [
+          "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr"
+        ]
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr": {
+        "file": null,
+        "search_paths": [
+          "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr"
+        ]
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.dual_tvlqr": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr/dual_tvlqr.py",
+        "search_paths": []
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.kkt_helpers": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr/kkt_helpers.py",
+        "search_paths": []
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.linalg_helpers": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr/linalg_helpers.py",
+        "search_paths": []
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.optimizers": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr/optimizers.py",
+        "search_paths": []
+      },
+      "gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.primal_tvlqr": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/external/primal_dual_ilqr/primal_dual_ilqr/primal_tvlqr.py",
+        "search_paths": []
+      },
+      "gpu_sls.generic_mpc": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/generic_mpc.py",
+        "search_paths": []
+      },
+      "gpu_sls.gpu_admm": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/gpu_admm.py",
+        "search_paths": []
+      },
+      "gpu_sls.gpu_sls": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/gpu_sls.py",
+        "search_paths": []
+      },
+      "gpu_sls.gpu_sqp": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/gpu_sqp.py",
+        "search_paths": []
+      },
+      "gpu_sls.utils": {
+        "file": null,
+        "search_paths": [
+          "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/utils"
+        ]
+      },
+      "gpu_sls.utils.constraint_utils": {
+        "file": "/home/ors/gpu_sls_acceleration_team/rti-benchmark/src/gpu_sls/utils/constraint_utils.py",
+        "search_paths": []
+      }
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 535.183.01, GPU-edf3690c-e792-546f-1ef3-86bbec73ee8e",
+  "python": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "executable": "/home/ors/.local/share/mamba/envs/gpu_sls/bin/python",
+  "device": "cuda:0",
+  "versions": {
+    "jax": "0.8.1",
+    "jaxlib": "0.8.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "horizon": 32,
+  "updates": 4,
+  "dt": 0.03,
+  "precision": "float32",
+  "sls": {
+    "max_sls_iterations": 20,
+    "sls_primal_tol": 0.01,
+    "enable_fastsls": true,
+    "warm_start": true,
+    "rti": true,
+    "initialize_nominal": true,
+    "max_initial_sqp_iterations": 0,
+    "diagnostic_hook": null
+  },
+  "sqp": {
+    "max_sqp_iterations": 1,
+    "feas_tol": 0.01,
+    "step_tol": 0.0001,
+    "warm_start": true,
+    "line_search": false
+  },
+  "admm": {
+    "rho_update_frequency": 25,
+    "max_iterations": 400,
+    "eps_abs": 0.1,
+    "eps_rel": 0.01,
+    "rho_max": 1000000.0,
+    "initial_rho": 1.0
+  },
+  "comparison": {
+    "rtol": 1e-05,
+    "atol": 1e-06
+  },
+  "reference_horizon": 110,
+  "plant_disturbance": "zero",
+  "initialization": "hover at initial state",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": null,
+    "JAX_PLATFORMS": "cuda,cpu",
+    "XLA_FLAGS": null,
+    "XLA_PYTHON_CLIENT_PREALLOCATE": null,
+    "JAX_ENABLE_COMPILATION_CACHE": null
+  }
+}

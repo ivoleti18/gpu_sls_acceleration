@@ -1,0 +1,16 @@
+{
+  "startup_ms": 44962.634613,
+  "subsequent_all": {
+    "count": 5,
+    "q1_ms": 1777.163938,
+    "median_ms": 1795.764619,
+    "q3_ms": 1813.593489
+  },
+  "subsequent_verified_inner_solves": {
+    "count": 2,
+    "q1_ms": 8100.84701075,
+    "median_ms": 14705.745265500002,
+    "q3_ms": 21310.64352025
+  },
+  "all_updates_verified": false
+}

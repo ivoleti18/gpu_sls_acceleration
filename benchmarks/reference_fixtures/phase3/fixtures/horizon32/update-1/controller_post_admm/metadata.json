@@ -1,0 +1,166 @@
+{
+  "component": "controller_post_admm",
+  "mpc_update": 1,
+  "outer_sqp_iteration": 0,
+  "sls_iteration": 1,
+  "controller_phase": "post_admm",
+  "horizon": 32,
+  "precision": "float32",
+  "workload": "verified_converged",
+  "source_commit": "d7e7f54f9c71086ed64ebbb4b53633b572996a5f",
+  "source_git_status": "",
+  "submodule_commit": "273d78dec439ed270af6f9cb8340af801fefd332",
+  "sqp": {
+    "max_sqp_iterations": 1,
+    "feas_tol": 0.01,
+    "step_tol": 0.0001,
+    "warm_start": true,
+    "line_search": false
+  },
+  "sls": {
+    "max_sls_iterations": 3,
+    "sls_primal_tol": 0.01,
+    "enable_fastsls": true,
+    "warm_start": true,
+    "rti": true,
+    "initialize_nominal": true,
+    "max_initial_sqp_iterations": 0,
+    "diagnostic_hook": null,
+    "admm_debug_print": true,
+    "component_hook": null,
+    "capture_sls_iteration": 1
+  },
+  "admm": {
+    "rho_update_frequency": 25,
+    "max_iterations": 400,
+    "eps_abs": 0.1,
+    "eps_rel": 0.01,
+    "rho_max": 1000000.0,
+    "initial_rho": 1.0
+  },
+  "captured_sls_count": 2,
+  "captured_sls_converged": true,
+  "captured_admm": [
+    {
+      "iterations": 20,
+      "primal": 0.15306949615478516,
+      "dual": 0.046295858919620514,
+      "primal_threshold": 0.19714614748954773,
+      "dual_threshold": 0.14054293930530548,
+      "converged": true
+    }
+  ],
+  "inputs": {
+    "Q": {
+      "shape": [
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "R": {
+      "shape": [
+        32,
+        4,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "A": {
+      "shape": [
+        32,
+        12,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "B": {
+      "shape": [
+        32,
+        12,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "C": {
+      "shape": [
+        33,
+        32,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "D": {
+      "shape": [
+        33,
+        32,
+        4
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "E": {
+      "shape": [
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "eta_stage": {
+      "shape": [
+        32,
+        32,
+        32
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    },
+    "eta_f": {
+      "shape": [
+        33,
+        32
+      ],
+      "dtype": "float32",
+      "weak_type": false
+    }
+  },
+  "outputs": {
+    "Phi_x": {
+      "shape": [
+        33,
+        33,
+        12,
+        12
+      ],
+      "dtype": "float32"
+    },
+    "Phi_u": {
+      "shape": [
+        32,
+        33,
+        4,
+        12
+      ],
+      "dtype": "float32"
+    }
+  },
+  "measurement": "isolated_replay",
+  "samples_ms": [
+    2.690527,
+    2.908358
+  ],
+  "q1_ms": 2.74498475,
+  "median_ms": 2.7994425,
+  "q3_ms": 2.85390025,
+  "lower_and_compile_ms": 0.380998,
+  "numerical_agreement": true,
+  "disagreements": []
+}

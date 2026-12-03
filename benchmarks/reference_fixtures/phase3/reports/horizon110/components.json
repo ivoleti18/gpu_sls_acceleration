@@ -1,0 +1,28 @@
+[
+  {
+    "step": 1,
+    "workload": "verified_converged",
+    "components": {},
+    "capture_failed_outputs": [
+      "solve.X",
+      "solve.U",
+      "solve.V",
+      "solve.w",
+      "solve.y",
+      "solve.mu"
+    ],
+    "capture_diagnostics_match": false,
+    "status": "capture_disagreed"
+  },
+  {
+    "step": 5,
+    "workload": "verified_converged",
+    "components": {},
+    "capture_failed_outputs": [
+      "solve.V",
+      "solve.w"
+    ],
+    "capture_diagnostics_match": true,
+    "status": "capture_disagreed"
+  }
+]
