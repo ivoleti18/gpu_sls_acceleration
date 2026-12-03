@@ -10,12 +10,40 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rti_benchmark as bench
-from rti_components import convergence_label, load_fixture, same_diagnostics, save_fixture, SCHEMAS
+from rti_components import (compare_outputs, convergence_label, load_fixture, same_diagnostics,
+                            save_fixture, SCHEMAS)
 import source_isolation
 from rti_timing import measure_core, observe_compiles, solve_signature
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_failed_outputs_report_errors_using_existing_tolerance(self):
+        import numpy as np
+
+        expected = np.array([1., 2., 3., np.nan], dtype=np.float32)
+        actual = np.array([1.000001, 4., 3., 0.], dtype=np.float32)
+        result = compare_outputs(["gain"], [expected], [actual])
+        error = result["output_errors"]["gain"]
+        self.assertEqual(error["max_abs_index"], [1])
+        self.assertEqual((error["expected_at_max"], error["actual_at_max"]), (2., 4.))
+        self.assertAlmostEqual(error["relative_l2_error"], 2 / np.sqrt(14))
+        self.assertEqual(error["max_abs_error"], 2.)
+        self.assertEqual((error["expected_nonfinite"], error["actual_nonfinite"]), (1, 0))
+        self.assertEqual(error["outside_tolerance_count"], 2)
+        self.assertEqual(error["outside_tolerance_fraction"], .5)
+        self.assertEqual(error["actual_shape"], [4])
+        self.assertEqual(error["expected_dtype"], "float32")
+
+    def test_shape_mismatch_diagnostics_do_not_broadcast(self):
+        import numpy as np
+
+        result = compare_outputs(["gain"], [np.ones((1, 2))], [np.ones(2, dtype=np.float32)])
+        error = result["output_errors"]["gain"]
+        self.assertEqual(error["expected_shape"], [1, 2])
+        self.assertEqual(error["actual_dtype"], "float32")
+        self.assertIsNone(error["max_abs_error"])
+        self.assertIsNone(error["outside_tolerance_count"])
+
     def test_fixtures_keep_argument_order_shape_and_dtype(self):
         import numpy as np
 

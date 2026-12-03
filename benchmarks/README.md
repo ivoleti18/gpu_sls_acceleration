@@ -125,3 +125,40 @@ candidate = partial(old["constrained_solve"], old["ADMMConfig"](**record["admm"]
 ```
 
 Level 4 is deferred. A complete ADMM step replay would need the mutable iteration carry, the problem operands and examples with and without an adaptive-rho cache rebuild. Setup alone does not expose that boundary.
+
+### Investigate ADMM replay disagreement
+
+Failed ADMM replays automatically save their captured inputs and expected outputs
+under `unverified_diagnostic_fixtures/update-N/COMPONENT`. These are diagnostic
+fixtures even when the source MPC update converged. Each failed repetition lists
+per-leaf errors in `components.json`. Maximum error and relative L2 error use
+positions where both values are finite. The outside-tolerance count uses the
+same comparison and tolerances as the pass/fail check.
+
+Run the targeted smoke test, then verify the saved fixtures in a fresh process.
+The component benchmark returns exit 2 if the replay disagreement reproduces.
+The verifier accepts either the update directory containing both ADMM fixtures
+or a single ADMM fixture directory.
+
+```bash
+cd /home/ors/gpu_sls_acceleration_team/rti-benchmark
+source /home/ors/.local/share/gpu_sls-env-report/activate.sh
+rti_admm_run=benchmarks/results/admm-replay-debug
+python -B benchmarks/rti_benchmark.py --mode components \
+  --horizon 32 --updates 2 --component-steps 1 --sls-limit 3 \
+  --component-repeats 2 --include-unverified-components \
+  --output-dir "$rti_admm_run"
+python -B benchmarks/verify_admm_replay.py \
+  "$rti_admm_run/unverified_diagnostic_fixtures/update-1" \
+  > "$rti_admm_run/admm_verification.json"
+```
+
+The verifier checks restored array bytes and shared setup/nominal operands,
+then compares the current and pinned Phase 2 isolated outputs against each
+other and the integrated capture. For setup it runs the original inline setup
+statements from Phase 2 with the same output boundary. For nominal ADMM it also
+runs separate diagnostic executables to compare iteration count, terminal
+residuals, thresholds and convergence. The report compares the diagnostic
+outputs with the clean isolated outputs so you can see whether the callback
+itself changes the result. The verifier completes successfully when it writes
+the report, including reports with disagreements.
