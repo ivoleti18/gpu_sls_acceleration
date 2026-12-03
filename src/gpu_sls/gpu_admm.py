@@ -416,8 +416,27 @@ def get_K(tilde_R, tilde_M, A, B, P):
         return scipy.linalg.solve(G, -H)
     return vmap(one)(jnp.arange(T))
 
+def prepare_admm(cfg, Q, q, R, r, M, A, B, C, D, f, w, y, rho):
+    """Prepare terminal padding, augmented costs, and the initial Riccati cache."""
+    T = A.shape[0]
+    n = Q.shape[1]
+    nx = Q.shape[-1]
+    nu = R.shape[-1]
+    f = f - cfg.eps_abs
+    R = jnp.concatenate([R, jnp.zeros((1, nu, nu), dtype=R.dtype)], axis=0)
+    r = jnp.concatenate([r, jnp.zeros((1, nu), dtype=r.dtype)], axis=0)
+    M = jnp.concatenate([M, jnp.zeros((1, nx, nu), dtype=M.dtype)], axis=0)
+    augmented = admm_augment_xu(Q, q, R, r, M, C, D, w, y, rho)
+    tilde_Q, _, tilde_R, _, tilde_M = augmented
+    elems_acp, BRinv, MRinv = generate_leaf(tilde_Q, tilde_R, tilde_M, A, B)
+    out_acp, cache = associative_scan_cache_acp_jax(elems_acp, T + 1, n, reverse=True)
+    P = out_acp[:, -n:, :]
+    K = get_K(tilde_R, tilde_M, A, B, P)
+    return R, r, M, f, augmented, cache, BRinv, MRinv, P, K
+
+
 def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rho,
-                      *, diagnostic_hook=None, debug_print=True):
+                      *, diagnostic_hook=None, debug_print=True, setup_observer=None):
     rho_max = cfg.rho_max
     def one_iter(carry):
         (it, tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M, 
@@ -500,27 +519,21 @@ def constrained_solve(cfg: ADMMConfig, Q, q, R, r, M, A, B, c, C, D, f, w, y, rh
         it = carry[0]
         converged = carry[-1]
         return jnp.logical_and(it < cfg.max_iterations, jnp.logical_not(converged))
+    R, r, M, f, augmented, cache, BRinv, MRinv, P, K = prepare_admm(
+        cfg, Q, q, R, r, M, A, B, C, D, f, w, y, rho
+    )
+    if setup_observer is not None:
+        setup_observer((R, r, M, f, augmented, cache, BRinv, MRinv, P, K))
+    tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M = augmented
     T = A.shape[0]
-    n = Q.shape[1]
     nx = Q.shape[-1]
     nu = R.shape[-1]
-    f = f - cfg.eps_abs
-    R = jnp.concatenate([R, jnp.zeros((1, nu, nu), dtype=R.dtype)], axis=0)
-    r = jnp.concatenate([r, jnp.zeros((1, nu), dtype=r.dtype)], axis=0)
-    M = jnp.concatenate([M, jnp.zeros((1, nx, nu), dtype=M.dtype)], axis=0)
     init_x = jnp.zeros((T + 1, nx), dtype=Q.dtype)
     init_u = jnp.zeros((T + 1, nu), dtype=Q.dtype)
     init_w = w
     init_y = y
     rho0 = rho
     p_init = jnp.zeros((T + 1, nx), dtype=Q.dtype)
-    tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M = admm_augment_xu(
-        Q, q, R, r, M, C, D, init_w, init_y, rho0
-    )
-    elems_acp, BRinv, MRinv = generate_leaf(tilde_Q, tilde_R, tilde_M, A, B)
-    out_acp, cache = associative_scan_cache_acp_jax(elems_acp, T + 1, n, reverse=True)
-    P = out_acp[:, -n:, :]
-    K = get_K(tilde_R, tilde_M, A, B, P)
     init = (
         jnp.array(1, dtype=jnp.int32),
         tilde_Q, tilde_q, tilde_R, tilde_r, tilde_M,

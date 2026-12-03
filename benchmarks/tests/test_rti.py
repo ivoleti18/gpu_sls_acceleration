@@ -10,11 +10,39 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rti_benchmark as bench
+from rti_components import convergence_label, load_fixture, same_diagnostics, save_fixture, SCHEMAS
 import source_isolation
 from rti_timing import measure_core, observe_compiles, solve_signature
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_fixtures_keep_argument_order_shape_and_dtype(self):
+        import numpy as np
+
+        record = {"component": "admm_setup", "mpc_update": 5}
+        in_names, out_names = SCHEMAS[record["component"]]
+        inputs = tuple(np.array(i, dtype=np.float32) for i in range(len(in_names)))
+        expected = tuple(np.array([i], dtype=np.float32) for i in range(len(out_names)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture"
+            save_fixture(path, record, inputs, expected)
+            metadata, actual_inputs, actual_outputs = load_fixture(path)
+        self.assertEqual(metadata, record)
+        for wanted, actual in zip(inputs + expected, actual_inputs + actual_outputs, strict=True):
+            np.testing.assert_array_equal(wanted, actual, strict=True)
+
+    def test_capture_requires_same_work_and_labels_capped_updates(self):
+        baseline = [("sqp", (0, False)), ("admm", (12, .01, .02, .1, .1, True)),
+                    ("sls", (1, .02, False))]
+        close = [baseline[0], ("admm", (12, .01000001, .02, .1, .1, True)), baseline[2]]
+        self.assertTrue(same_diagnostics(baseline, close))
+        close[1] = ("admm", (13, .01, .02, .1, .1, True))
+        self.assertFalse(same_diagnostics(baseline, close))
+        log = "ADMM done: Total Iterations=12 converged=True"
+        summary = bench.diagnostic_record(baseline, log, True)
+        self.assertEqual(convergence_label(summary, 1), "capped_nonconverged")
+        self.assertEqual(convergence_label(summary, 2), "unverified")
+
     def test_inner_failure_and_replay_disagreement(self):
         events = [("sqp", (0, False)), ("admm", (399, 1., .1, .1, .1, False)),
                   ("sls", (1, .2, False)), ("admm", (2, .01, .01, .1, .1, True)),

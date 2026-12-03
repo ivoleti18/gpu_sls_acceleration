@@ -24,6 +24,24 @@ class SLSConfig:
     # Optional host observer for untimed benchmark replay (static under jit).
     diagnostic_hook: Callable | None = None
     admm_debug_print: bool = True
+    component_hook: Callable | None = None
+    capture_sls_iteration: int = 1
+
+
+def observe_component(hook, kind, iteration, inputs, outputs, *, selected=None):
+    """Emit one ordered capture on an untimed replay, optionally gated at runtime."""
+    # Callback operands cross to the host as buffers. Record weak typing at
+    # the call site so restoring those buffers preserves the argument types.
+    weak_types = tuple(jax.typeof(value).weak_type for value in inputs)
+
+    def emit():
+        jax.debug.callback(partial(hook, kind, weak_types), iteration, inputs, outputs,
+                           ordered=True)
+
+    if selected is None:
+        emit()
+    else:
+        lax.cond(selected, emit, lambda: None)
 
 
 @jax.jit
@@ -342,12 +360,19 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         i, beta, x_curr, u_curr, v_curr, w, y, rho, converged, _, h_ct, _, _, mu = carry
         x_prev = x_curr
         u_prev = u_curr
+        hook = sls_config.component_hook
+        iteration = i + 1
+        selected = iteration == sls_config.capture_sls_iteration if hook is not None else None
         if sls_config.rti:
             mu_nominal = mu[: , :-num_obstacles]
             eta_stage, eta_f = get_etas(mu_nominal, beta)
             C_box = C[:, :nc - num_obstacles, :]
             D_box = D[:, :nc - num_obstacles, :]
-            Phi_x, Phi_u = get_controller(Q_bar, R_bar, A, B, C_box, D_box, E, eta_stage, eta_f)
+            controller_args = (Q_bar, R_bar, A, B, C_box, D_box, E, eta_stage, eta_f)
+            Phi_x, Phi_u = get_controller(*controller_args)
+            if hook is not None:
+                observe_component(hook, "controller_pre_admm", iteration, controller_args,
+                                  (Phi_x, Phi_u), selected=selected)
             beta = get_betas(C_box, D_box, Phi_x, Phi_u)
             h_ct = get_constraint_tightenings(beta)
         num_regular_constraints = f.shape[1] - num_obstacles
@@ -358,11 +383,22 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         w   = lax.select(warm_flag, w, jnp.zeros_like(w))
         y   = lax.select(warm_flag, y, jnp.zeros_like(y))
         rho = lax.select(warm_flag, rho, jnp.array(cfg.initial_rho, dtype=rho.dtype))
-        x_curr, u_curr, v_curr, w, y, rho, mu, converged_admm = constrained_solve(
-            cfg, Q, q, R, r, M, A, B, c, C, D, tightened_constraints_all, w, y, rho,
+        admm_args = (Q, q, R, r, M, A, B, c, C, D, tightened_constraints_all, w, y, rho)
+
+        def observe_setup(output):
+            observe_component(hook, "admm_setup", iteration, admm_args[:7] + admm_args[8:],
+                              output, selected=selected)
+
+        admm_result = constrained_solve(
+            cfg, *admm_args,
             diagnostic_hook=sls_config.diagnostic_hook,
             debug_print=sls_config.admm_debug_print,
+            setup_observer=observe_setup if hook is not None else None,
         )
+        if hook is not None:
+            observe_component(hook, "nominal_admm", iteration, admm_args, admm_result,
+                              selected=selected)
+        x_curr, u_curr, v_curr, w, y, rho, mu, converged_admm = admm_result
         prev_rho = rho
 
         metric = primal_convergence_metric(x_curr, u_curr, x_prev, u_prev)
@@ -370,7 +406,11 @@ def sls_solve_gpu(cfg, Q: jnp.ndarray, q: jnp.ndarray,
         eta_stage, eta_f = get_etas(mu_nominal, beta)
         C_box = C[:, :num_regular_constraints, :]
         D_box = D[:, :num_regular_constraints, :]
-        Phi_x, Phi_u = get_controller(Q_bar, R_bar, A, B, C_box, D_box, E, eta_stage, eta_f)
+        controller_args = (Q_bar, R_bar, A, B, C_box, D_box, E, eta_stage, eta_f)
+        Phi_x, Phi_u = get_controller(*controller_args)
+        if hook is not None:
+            observe_component(hook, "controller_post_admm", iteration, controller_args,
+                              (Phi_x, Phi_u), selected=selected)
         beta = get_betas(C_box, D_box, Phi_x, Phi_u)
         h_ct = get_constraint_tightenings(beta)
         y = prev_rho / rho * y

@@ -17,13 +17,12 @@ import sys
 import time
 
 from source_isolation import select_source, verify_origins
-from rti_timing import measure_core, observe_compiles, solve_signature
+from rti_timing import RAW, RTOL, ATOL, disagreements, raw_pairs, measure_core, observe_compiles, solve_signature
 
 ROOT = Path(__file__).resolve().parents[1]
 WARM = ("X0", "U0", "V0", "w", "y", "rho", "h_ct_ws", "beta_ws", "mu_ws",
         "Phi_x_ws", "Phi_u_ws")
-RAW = ("X", "U", "V", "w", "y", "rho", "backoffs", "Phi_x", "Phi_u", "beta", "mu")
-RTOL, ATOL = 1e-5, 1e-6
+
 
 
 def warm_state(controller):
@@ -100,22 +99,6 @@ def compare(ordinary, replay, outputs, replay_outputs):
     return disagreements(pairs)
 
 
-def raw_pairs(expected, actual):
-    return ((f"solve.{k}", a, b) for k, a, b in zip(RAW, expected, actual, strict=True))
-
-
-def disagreements(pairs):
-    import numpy as np
-
-    failed = []
-    for name, a, b in pairs:
-        a, b = np.asarray(a), np.asarray(b)
-        if (a.shape != b.shape or a.dtype != b.dtype or not np.isfinite(a).all()
-                or not np.isfinite(b).all() or not np.allclose(a, b, rtol=RTOL, atol=ATOL)):
-            failed.append(name)
-    return failed
-
-
 def core_record(outputs, ms, compile_ms, log, ordinary_outputs, diagnostics, *, print_enabled):
     failures = disagreements(raw_pairs(ordinary_outputs, outputs))
     signature = admm_log_signature(log) if print_enabled else None
@@ -172,11 +155,17 @@ def rollout(args, device, provenance, gpu_info):
                                controller.disturbance))
 
     replay._solve = solver(replay.sls_config)
-    core_solvers = {"with_print": capture_solve(controller)}
+    ordinary_solver = capture_solve(controller)
+    core_solvers = {"with_print": ordinary_solver} if args.mode == "rollout" else {}
     if args.print_free_core:
         core_solvers["print_free"] = solver(replace(controller.sls_config, admm_debug_print=False))
     executables = {variant: {} for variant in core_solvers}
     capture_solve(replay)
+    components = None
+    if args.mode == "components":
+        from rti_components import ComponentBench
+
+        components = ComponentBench(args, controller, solver, provenance, jax, device)
     dt = jax.device_put(controller.config.dt, device)
     plant = jax.jit(model.rigid_body_3d_step)
     run_dir = args.output_dir
@@ -192,6 +181,9 @@ def rollout(args, device, provenance, gpu_info):
         admm=asdict(controller.admm_config), comparison=dict(rtol=RTOL, atol=ATOL),
         reference_horizon=110, plant_disturbance="zero", initialization="hover at initial state",
         core_timing_variants=list(core_solvers),
+        component_steps=args.component_steps if components else None,
+        component_sls_iteration=args.component_sls_iteration if components else None,
+        component_repeats=args.component_repeats if components else None,
         persistent_jax_compilation_cache_enabled=jax.config.jax_enable_compilation_cache,
         environment={k:os.getenv(k) for k in ("CUDA_VISIBLE_DEVICES","JAX_PLATFORMS","XLA_FLAGS",
                                               "XLA_PYTHON_CLIENT_PREALLOCATE","JAX_ENABLE_COMPILATION_CACHE")}))
@@ -249,6 +241,11 @@ def rollout(args, device, provenance, gpu_info):
             stream.write(json.dumps(json_value(row), allow_nan=False) + "\n")
         print(f"update {step} ({row['phase']}): {ms:.3f} ms, "
               f"inner convergence verified={diag['inner_convergence_verified']}", flush=True)
+        if components is not None and step in args.component_steps:
+            components.run(step, controller, diag, events)
+            result = components.rows[-1]
+            write_json(run_dir / "components.json", components.rows)
+            print(f"components for update {step}: {result['status']} ({result['workload']})", flush=True)
         x = x_next
         if not np.isfinite(np.asarray(x)).all():
             break
@@ -289,28 +286,52 @@ def rollout(args, device, provenance, gpu_info):
                warmed_timings=warmed,
                matched_warmed_timings=matched,
                all_updates_verified=bool(passed)))
+    if components is not None:
+        complete = {r["step"] for r in components.rows if r["status"] == "complete"}
+        failed = [r for r in components.rows if r["status"] not in ("complete", "skipped_unverified")]
+        unreached = sorted(set(args.component_steps) - {r["step"] for r in components.rows})
+        write_json(run_dir / "component_summary.json",
+                   dict(complete_steps=sorted(complete), failed_steps=[r["step"] for r in failed],
+                        unreached_steps=unreached))
+        return 0 if complete and not failed and not unreached else 2
     return 0 if passed else 2
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode", required=True, choices=("imports", "rollout"))
+    p.add_argument("--mode", required=True, choices=("imports", "rollout", "components"))
     p.add_argument("--horizon", type=int, default=110)
     p.add_argument("--updates", type=int, default=2)
     p.add_argument("--sls-limit", type=int, default=10)
     p.add_argument("--admm-limit", type=int, default=400)
     p.add_argument("--print-free-core", action="store_true",
                    help="also time an isolated core replay without the ADMM print callback")
+    p.add_argument("--component-steps", nargs="+", type=int,
+                   help="zero-based MPC updates to capture (default: 1 and 5 when in range)")
+    p.add_argument("--component-sls-iteration", type=int, default=1,
+                   help="one-based SLS iteration for controller and ADMM capture")
+    p.add_argument("--component-repeats", type=int, default=5)
+    p.add_argument("--include-unverified-components", action="store_true")
+    p.add_argument("--save-component-fixtures", action="store_true")
     p.add_argument("--output-dir", type=Path)
     args = p.parse_args()
     if min(args.horizon, args.updates, args.sls_limit, args.admm_limit) < 1:
         p.error("horizon, updates and iteration limits must be positive")
-    if args.mode == "rollout" and args.output_dir is None:
-        p.error("--output-dir is required for rollout")
+    if args.mode != "imports" and args.output_dir is None:
+        p.error("--output-dir is required for rollout and components")
+    if args.mode == "components":
+        if args.print_free_core:
+            p.error("components are already print-free; --print-free-core is for rollout")
+        if not 1 <= args.component_sls_iteration <= args.sls_limit or args.component_repeats < 1:
+            p.error("component SLS iteration must be within the cap and repeats must be positive")
+        if args.component_steps is None:
+            args.component_steps = [step for step in (1, 5) if step < args.updates] or [0]
+        if any(not 0 <= step < args.updates for step in args.component_steps):
+            p.error("component steps are zero-based and must be below --updates")
     os.environ["JAX_PLATFORMS"] = "cuda,cpu"
     import jax
     jax.config.update("jax_enable_x64", False)
-    if args.mode == "rollout":
+    if args.mode != "imports":
         jax.config.update("jax_enable_compilation_cache", False)
     try:
         devices = jax.devices("gpu")

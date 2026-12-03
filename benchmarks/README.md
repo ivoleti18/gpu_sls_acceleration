@@ -46,3 +46,82 @@ python3 -B benchmarks/rti_benchmark.py --help
 python3 -m compileall -q benchmarks src/gpu_sls/gpu_admm.py src/gpu_sls/gpu_sls.py src/gpu_sls/gpu_sqp.py
 git diff --check
 ```
+
+## Isolated component replay
+
+Run the short smoke test first. It allows capped workloads so the capture path can be exercised at a low iteration limit. The representative run selects zero-based updates 1 and 5, and skips them individually unless the ordinary solve and diagnostics verify inner convergence.
+
+```bash
+cd /home/ors/gpu_sls_acceleration_team/rti-benchmark
+source /home/ors/.local/share/gpu_sls-env-report/activate.sh
+python -B benchmarks/rti_benchmark.py --mode components \
+  --horizon 32 --updates 2 --component-steps 1 --sls-limit 3 \
+  --component-repeats 2 --include-unverified-components --save-component-fixtures \
+  --output-dir benchmarks/results/components-smoke
+python -B benchmarks/rti_benchmark.py --mode components \
+  --horizon 110 --updates 6 --sls-limit 60 --component-steps 1 5 \
+  --component-repeats 5 --save-component-fixtures \
+  --output-dir benchmarks/results/components-110
+```
+
+The mode runs the usual ordinary MPC and diagnostic passes. It skips Phase 2 core timings. After a selected ordinary update finishes, a third pass starts with the exact same solver arguments. Ordered callbacks capture the complete SLS boundary and only the requested SLS iteration (one-based, default 1) for the inner components. Before timing, the third pass must match all ordinary solver outputs, the diagnostic sequence, counts and flags. Residuals and metrics are compared numerically with the usual tolerances. A missing selected iteration is reported, for example if SLS stops earlier than requested.
+
+The four boundaries produce five records per selected update.
+
+- **`sls`** calls `sls_solve_gpu` with the linearized costs, dynamics and constraints, plus the warm starts and disturbance/tube inputs supplied by SQP. The output contains all 13 SLS return values, including the trajectory increments, tube state and convergence flags.
+- **`controller_pre_admm` and `controller_post_admm`** call `get_controller` with the cost bars, linear dynamics, regular constraint Jacobians, disturbance matrix and phase-specific eta weights. Both include controller cost construction, TVLQR and response propagation. They return the two disturbance response tensors.
+- **`nominal_admm`** calls `constrained_solve` with the quadratic subproblem, linear dynamics, tightened constraints and the current `w,y,rho`. It returns the state/control increments, dual state and convergence flag. This is the nominal subproblem inside robust SLS and includes initial setup, ADMM iterations and any adaptive-rho rebuilds.
+- **`admm_setup`** calls `prepare_admm` with the same subproblem inputs except the affine dynamics vector `c`, which setup does not use. It returns padded and shifted problem data, augmented costs, the ACP scan cache, matrix factors/products, Riccati values and the initial gain. The loop's zero/inf buffers and counter initialization stay in `constrained_solve`. The setup replay materializes all cache leaves, including those the integrated compiler may eliminate.
+
+Each workload gets its own raw samples and linear Q1, median and Q3. Each callable is compiled and warmed before timing, has no capture or print callbacks in the baseline, and blocks on all outputs and effects. The harness checks every timed output against the captured output, including array shapes, dtypes and exact boolean flags. Convergence counts describe the diagnostic/capture pass. Print-free repeats check numerical agreement and returned flags. Compare repeated timings within one frozen workload first, and compare baselines and candidates on the same fixture. Independent component timings reflect separate compiler fusion and memory behavior and do not sum to integrated solver latency.
+
+`components.json` records captures, skipped updates, provenance, convergence status, and timings. `component_summary.json` lists complete, failed and unreached updates. Exit 2 means no complete capture, a failed capture or comparison, or a requested update that was never reached. Capped and other unverified workloads appear only with the explicit inclusion flag and carry their own labels. The existing rollout exit convention still applies to `--mode rollout`.
+
+### Compare a candidate on a saved fixture
+
+Fixture directories under `fixtures/update-N/COMPONENT` contain `arrays.npz` and `metadata.json`. Inputs are ordered according to `SCHEMAS` in `rti_components.py`. Array keys are named `input_<name>` and `expected_<name>`. The output may be a JAX pytree whose leaves are in the expected order. Metadata includes shapes and dtypes, static solver settings and the source revisions. The replay reconstructs the captured dtype and weak scalar type on the selected device. The run's `manifest.json` has the remaining source and GPU details. Generated fixtures and results belong under ignored `benchmarks/results/`.
+
+Use the lab environment and run the following from the repository root. For a candidate, replace the `baseline_component(...)` assignment with an array-only JAX callable in the same argument order.
+
+```bash
+PYTHONPATH=benchmarks JAX_PLATFORMS=cuda,cpu python -B - <<'PY'
+from pathlib import Path
+import jax
+from source_isolation import select_source
+from rti_components import load_fixture, baseline_component, replay_component
+
+root = Path.cwd()
+jax.config.update("jax_enable_x64", False)
+jax.config.update("jax_enable_compilation_cache", False)
+select_source(root)
+from gpu_sls.gpu_admm import ADMMConfig
+from gpu_sls.gpu_sls import SLSConfig
+
+fixture = root / "benchmarks/results/components-110/fixtures/update-1/nominal_admm"
+record, inputs, expected = load_fixture(fixture)
+candidate = baseline_component(record["component"], ADMMConfig(**record["admm"]),
+                               SLSConfig(**record["sls"]))
+result = replay_component(candidate, record, inputs, expected, 5, jax, jax.devices("gpu")[0])
+print(result)
+assert result["numerical_agreement"], result["disagreements"]
+PY
+```
+
+To verify the ADMM extraction against the unmodified Phase 2 solver, use the same `nominal_admm` fixture and replace the candidate assignment above with this block. It loads only the pinned prior ADMM module into a temporary directory and runs the same numerical check. The prior and current iterations both use the pinned iLQR submodule.
+
+```python
+from functools import partial
+import runpy
+import subprocess
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as tmp:
+    old_file = Path(tmp) / "phase2_admm.py"
+    old_file.write_bytes(subprocess.check_output(
+        ["git", "show", "89353ae:src/gpu_sls/gpu_admm.py"], cwd=root))
+    old = runpy.run_path(str(old_file))
+candidate = partial(old["constrained_solve"], old["ADMMConfig"](**record["admm"]),
+                    debug_print=False)
+```
+
+Level 4 is deferred. A complete ADMM step replay would need the mutable iteration carry, the problem operands and examples with and without an adaptive-rho cache rebuild. Setup alone does not expose that boundary.

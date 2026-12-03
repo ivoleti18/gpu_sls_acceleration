@@ -14,7 +14,7 @@ from gpu_sls.external.primal_dual_ilqr.primal_dual_ilqr.optimizers import (
     slope,
 )
 from gpu_sls.gpu_admm import ADMMConfig, constrained_solve
-from gpu_sls.gpu_sls import SLSConfig, sls_solve_gpu
+from gpu_sls.gpu_sls import SLSConfig, observe_component, sls_solve_gpu
 
 
 @register_pytree_node_class
@@ -176,12 +176,16 @@ def compute_search_direction(
         return dX, dU, dV, w1, y1, rho1, backoffs, Phi_x, Phi_u, betaN, muN
 
     def run_sls(_):
-        dX, dU, dV, w1, y1, rho1, converged, converged_admm, backoffs, Phi_x, Phi_u, betaN, muN = sls_solve_gpu(
-            admm_config,
+        problem = (
             Q, q, R, r, M, A, B, c,
-            C_all, D_all, f_all, w, y, rho, sls_config,
-            E, Q_bar, R_bar, obstacles, X, h_ct_ws, beta_ws, mu_ws, Phi_x_ws, Phi_u_ws
+            C_all, D_all, f_all, w, y, rho,
         )
+        tube = (E, Q_bar, R_bar, obstacles, X, h_ct_ws, beta_ws, mu_ws, Phi_x_ws, Phi_u_ws)
+        result = sls_solve_gpu(admm_config, *problem, sls_config, *tube)
+        if sls_config.component_hook is not None:
+            observe_component(sls_config.component_hook, "sls", sqp_iteration,
+                              problem + tube, result)
+        dX, dU, dV, w1, y1, rho1, converged, converged_admm, backoffs, Phi_x, Phi_u, betaN, muN = result
         return dX, dU, dV, w1, y1, rho1, backoffs, Phi_x, Phi_u, betaN, muN
 
     use_nominal = jnp.logical_or(
